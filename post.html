@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <script>
+    try {
+      const root = document.documentElement;
+      const mode = localStorage.getItem('linky-theme-mode') || 'dark';
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const resolved = mode === 'system' ? (prefersDark ? 'dark' : 'light') : mode;
+      document.querySelector('meta[name="color-scheme"]').content = resolved;
+      root.dataset.accent = localStorage.getItem('linky-accent') || 'blue';
+      root.dataset.density = localStorage.getItem('linky-density') || 'comfort';
+      root.dataset.favicons = localStorage.getItem('linky-favicons') || 'on';
+      root.dataset.motion = localStorage.getItem('linky-motion') || 'normal';
+    } catch (_) {}
+  </script>
+  <title>Post — Linky</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%231c1c1e'/><text x='50' y='69' font-size='56' text-anchor='middle' fill='white' font-family='-apple-system,system-ui,sans-serif' font-weight='800'>L</text></svg>">
+
+  <!-- Icon Libraries: Font Awesome 6, Remix Icon, Phosphor Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon@4.6.0/fonts/remixicon.css">
+  <script defer src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
+
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <!-- Opening Intro Splash -->
+  <div id="app-intro" class="app-intro" aria-label="Loading post">
+    <div class="intro-stage">
+      <div class="intro-logo-ring" aria-hidden="true">L</div>
+      <h2 class="intro-title">Linky</h2>
+      <p class="intro-sub">Loading wiki post…</p>
+      <div class="intro-bar" aria-hidden="true"><div class="intro-bar-fill"></div></div>
+    </div>
+  </div>
+
+  <!-- Top Page & Process Progress Bar + Dynamic Process Pill -->
+  <div id="page-progress-bar" class="page-progress-bar" aria-hidden="true"><div class="page-progress-fill"></div></div>
+  <div id="process-pill" class="process-pill" role="status" aria-live="polite">
+    <span class="spin-icon" aria-hidden="true"></span>
+    <span id="process-pill-text">Working…</span>
+  </div>
+
+  <!-- Floating Transparent Topbar with Individual Pill Surfaces -->
+  <header class="topbar" id="topbar">
+    <div class="topbar-left">
+      <a href="index.html" class="btn nav-pill-surface" id="back-btn">
+        <i class="ri-arrow-left-line" aria-hidden="true"></i>
+        <span>Back</span>
+      </a>
+      <a href="index.html" class="brand-pill nav-pill-surface desktop-only">
+        <span class="brand-mark" aria-hidden="true">L</span>
+        <span class="brand-text"><strong>Linky</strong></span>
+      </a>
+    </div>
+
+    <div class="topbar-actions">
+      <button type="button" id="post-share-btn" class="icon-btn nav-pill-surface" aria-label="Share post" title="Share">
+        <i class="ri-share-forward-line" aria-hidden="true"></i>
+      </button>
+      <button type="button" id="post-edit-top-btn" class="btn btn-primary desktop-only">
+        <i class="ri-edit-line" aria-hidden="true"></i> Edit Post
+      </button>
+      <button type="button" id="theme-toggle-btn" class="icon-btn nav-pill-surface" aria-label="Toggle theme" title="Toggle Dark / Light">
+        <i class="ph ph-sun icon-sun" aria-hidden="true"></i>
+        <i class="ph ph-moon icon-moon" aria-hidden="true"></i>
+      </button>
+    </div>
+  </header>
+
+  <main id="post-root" class="post-shell">
+    <div class="skeleton-stack" aria-label="Loading post content">
+      <div class="skeleton-card">
+        <div class="skeleton-line lg"></div>
+        <div class="skeleton-line md"></div>
+        <div class="skeleton-line sm"></div>
+      </div>
+      <div class="skeleton-card">
+        <div class="skeleton-line md"></div>
+        <div class="skeleton-line md"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Floating Mobile Dock -->
+  <nav class="mobile-dock" aria-label="Mobile navigation">
+    <div class="mobile-dock-pill">
+      <a class="dock-btn" href="index.html#home" aria-label="Home"><i class="ph ph-house"></i></a>
+      <a class="dock-btn" href="index.html#favorites" aria-label="Favorites"><i class="ph ph-star"></i></a>
+      <a class="dock-btn" href="index.html#bookmarks" aria-label="Bookmarks"><i class="ph ph-bookmark-simple"></i></a>
+      <button type="button" class="dock-btn" id="dock-edit-btn" aria-label="Edit post"><i class="ri-edit-line"></i></button>
+    </div>
+  </nav>
+
+  <div id="toast-container" class="toast-container" role="status" aria-live="polite"></div>
+
+  <!-- Edit Post Modal (Desktop Split-Pane → Mobile Draggable Bottom Sheet) -->
+  <dialog id="resource-dialog" class="modal modal-split" closedby="any" aria-labelledby="resource-dialog-title">
+    <div class="sheet-drag-zone" aria-hidden="true"><span class="sheet-drag-pill"></span></div>
+    <form id="resource-form" class="modal-form">
+      <div class="modal-header">
+        <h1 id="resource-dialog-title"><i class="ri-edit-line"></i> Edit Post</h1>
+        <button type="button" class="icon-btn modal-close" data-close-dialog="resource-dialog" aria-label="Close"><i class="ri-close-line"></i></button>
+      </div>
+
+      <div class="split-composer">
+        <div class="split-form-pane">
+          <input type="hidden" id="res-id">
+
+          <div class="form-field">
+            <label for="res-url">Website URL <span class="req">*</span></label>
+            <input type="url" id="res-url" required autofocus>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-field">
+              <label for="res-title">Post Title <span class="req">*</span></label>
+              <input type="text" id="res-title" required maxlength="120">
+            </div>
+            <div class="form-field">
+              <label for="res-category">Wiki Page <span class="req">*</span></label>
+              <select id="res-category" required></select>
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-field">
+              <label for="res-subcategory">Subcategory</label>
+              <input type="text" id="res-subcategory" maxlength="80">
+            </div>
+            <div class="form-field">
+              <label for="res-pricing">Pricing</label>
+              <select id="res-pricing">
+                <option value="Free">Free</option>
+                <option value="Open Source">Open Source</option>
+                <option value="Freemium">Freemium</option>
+                <option value="Free Tier">Free Tier</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label for="res-description">Short Summary <span class="req">*</span></label>
+            <textarea id="res-description" rows="2" required maxlength="400"></textarea>
+          </div>
+
+          <div class="form-field">
+            <label for="res-notes">Full Wiki Guide / Tips</label>
+            <textarea id="res-notes" rows="4" maxlength="3000" placeholder="Add setup tips, pros/cons, shortcuts…"></textarea>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-field">
+              <label for="res-tags">Tags (comma-separated)</label>
+              <input type="text" id="res-tags">
+            </div>
+            <div class="form-field">
+              <label for="res-platforms">Platforms (comma-separated)</label>
+              <input type="text" id="res-platforms" placeholder="Web, Windows, macOS, iOS">
+            </div>
+          </div>
+
+          <label class="checkbox-label">
+            <input type="checkbox" id="res-starred">
+            <span><i class="fa-solid fa-star" style="color:var(--star)"></i> Community Starred</span>
+          </label>
+
+          <div class="form-field">
+            <label for="res-summary">Edit Summary</label>
+            <input type="text" id="res-summary" maxlength="240" placeholder="What did you improve?">
+          </div>
+        </div>
+
+        <aside class="split-preview-pane desktop-only">
+          <span class="preview-kicker">Live Preview</span>
+          <div id="live-preview-card" class="live-preview-card"></div>
+        </aside>
+      </div>
+
+      <div class="modal-footer">
+        <span class="modal-hint">Open wiki editing</span>
+        <div class="modal-footer-btns">
+          <button type="button" class="btn btn-secondary" data-close-dialog="resource-dialog">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Flag Modal -->
+  <dialog id="report-dialog" class="modal" closedby="any" aria-labelledby="report-dialog-title">
+    <div class="sheet-drag-zone" aria-hidden="true"><span class="sheet-drag-pill"></span></div>
+    <form id="report-form" class="modal-form">
+      <div class="modal-header">
+        <h1 id="report-dialog-title"><i class="ph ph-flag"></i> Flag Post</h1>
+        <button type="button" class="icon-btn modal-close" data-close-dialog="report-dialog" aria-label="Close"><i class="ri-close-line"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="form-field">
+          <label for="report-reason">Reason</label>
+          <select id="report-reason" required autofocus>
+            <option value="dead_link">Dead / Broken Link</option>
+            <option value="unsafe">Unsafe / Malware</option>
+            <option value="spam">Spam / Paywall</option>
+            <option value="outdated">Outdated Information</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="report-details">Details</label>
+          <textarea id="report-details" rows="3" maxlength="500" placeholder="Optional details…"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <span class="modal-hint">Community moderation</span>
+        <div class="modal-footer-btns">
+          <button type="button" class="btn btn-secondary" data-close-dialog="report-dialog">Cancel</button>
+          <button type="submit" class="btn btn-danger">Submit Flag</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="js/post.js"></script>
+</body>
+</html>

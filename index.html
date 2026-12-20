@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <script>
+    try {
+      const root = document.documentElement;
+      const mode = localStorage.getItem('linky-theme-mode') || 'dark';
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const resolved = mode === 'system' ? (prefersDark ? 'dark' : 'light') : mode;
+      document.querySelector('meta[name="color-scheme"]').content = resolved;
+      root.dataset.accent = localStorage.getItem('linky-accent') || 'blue';
+      root.dataset.density = localStorage.getItem('linky-density') || 'comfort';
+      root.dataset.favicons = localStorage.getItem('linky-favicons') || 'on';
+      root.dataset.motion = localStorage.getItem('linky-motion') || 'normal';
+    } catch (_) {}
+  </script>
+  <title>Linky — Open Community Wiki Directory</title>
+  <meta name="description" content="Linky is a free, open, iOS-inspired community wiki directory of the best websites, tools, guides, and free resources across the web.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%231c1c1e'/><text x='50' y='69' font-size='56' text-anchor='middle' fill='white' font-family='-apple-system,system-ui,sans-serif' font-weight='800'>L</text></svg>">
+
+  <!-- Icon Libraries: Font Awesome 6, Remix Icon, Phosphor Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon@4.6.0/fonts/remixicon.css">
+  <script defer src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
+
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <!-- Opening Intro Splash -->
+  <div id="app-intro" class="app-intro" aria-label="Loading Linky">
+    <div class="intro-stage">
+      <div class="intro-logo-ring" aria-hidden="true">L</div>
+      <h2 class="intro-title">Linky</h2>
+      <p class="intro-sub">Open Community Wiki Directory</p>
+      <div class="intro-bar" aria-hidden="true"><div class="intro-bar-fill"></div></div>
+    </div>
+  </div>
+
+  <!-- Top Page & Process Progress Bar + Dynamic Process Pill -->
+  <div id="page-progress-bar" class="page-progress-bar" aria-hidden="true"><div class="page-progress-fill"></div></div>
+  <div id="process-pill" class="process-pill" role="status" aria-live="polite">
+    <span class="spin-icon" aria-hidden="true"></span>
+    <span id="process-pill-text">Working…</span>
+  </div>
+
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <!-- Floating Transparent Topbar (individual pill surfaces + scroll shadow) -->
+  <header class="topbar" id="topbar">
+    <div class="topbar-left">
+      <button type="button" id="mobile-menu-btn" class="icon-btn nav-pill-surface mobile-only" aria-label="Open wiki pages" aria-expanded="false" aria-controls="sidebar">
+        <i class="ri-menu-4-line" aria-hidden="true"></i>
+      </button>
+
+      <a href="#home" class="brand-pill nav-pill-surface" id="brand-link">
+        <span class="brand-mark" aria-hidden="true">L</span>
+        <span class="brand-text">
+          <strong>Linky</strong>
+          <span class="brand-sub">Wiki</span>
+        </span>
+      </a>
+
+      <span id="sync-badge" class="sync-badge nav-pill-surface desktop-only" title="Storage sync status">
+        <span class="sync-dot" aria-hidden="true"></span>
+        <span class="sync-label">Connecting…</span>
+      </span>
+    </div>
+
+    <!-- Desktop Hashnode-style Floating Search Trigger Pill -->
+    <div class="topbar-center desktop-only">
+      <button type="button" id="open-search-btn" class="search-trigger-pill nav-pill-surface" aria-label="Open search modal (Ctrl+K)">
+        <span class="search-trigger-left">
+          <i class="ph ph-magnifying-glass" aria-hidden="true"></i>
+          <span>Search Linky posts, pages, tags…</span>
+        </span>
+        <kbd class="shortcut-kbd">⌘K</kbd>
+      </button>
+    </div>
+
+    <!-- Right Floating Pills (Clean & Minimal on Mobile, Full Controls on Desktop) -->
+    <div class="topbar-actions">
+      <!-- Mobile-only compact Search Pill -->
+      <button type="button" id="mobile-search-btn" class="icon-btn nav-pill-surface mobile-only" aria-label="Search">
+        <i class="ph ph-magnifying-glass" aria-hidden="true"></i>
+      </button>
+
+      <!-- Mobile-only App More Sheet Pill -->
+      <button type="button" id="mobile-more-btn" class="icon-btn nav-pill-surface mobile-only" aria-label="Quick app menu">
+        <i class="ri-apps-2-line" aria-hidden="true"></i>
+      </button>
+
+      <!-- Desktop Floating Pills -->
+      <button type="button" id="random-btn" class="btn nav-pill-surface desktop-only" title="Surprise Me (R)">
+        <i class="ph ph-shuffle" aria-hidden="true"></i>
+        <span>Surprise</span>
+      </button>
+
+      <button type="button" id="add-resource-btn" class="btn btn-primary desktop-only" title="Create new post (N)">
+        <i class="ri-add-line" aria-hidden="true"></i>
+        <span>Create Post</span>
+      </button>
+
+      <button type="button" id="handle-btn" class="btn handle-pill nav-pill-surface desktop-only" title="Contributor handle & settings">
+        <span class="handle-avatar" id="handle-avatar" aria-hidden="true">G</span>
+        <span id="handle-label">Guest</span>
+      </button>
+
+      <button type="button" id="theme-toggle-btn" class="icon-btn nav-pill-surface desktop-only" aria-label="Toggle color theme" title="Toggle Dark / Light (T)">
+        <i class="ph ph-sun icon-sun" aria-hidden="true"></i>
+        <i class="ph ph-moon icon-moon" aria-hidden="true"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+
+  <!-- App Layout -->
+  <div class="app-shell">
+    <!-- Collapsible Wiki Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Directory navigation">
+      <div class="sidebar-mobile-header mobile-only">
+        <strong><i class="ri-book-open-line"></i> Linky Wiki</strong>
+        <button type="button" id="close-sidebar-btn" class="icon-btn" aria-label="Close menu">
+          <i class="ri-close-line"></i>
+        </button>
+      </div>
+
+      <div class="sidebar-cta-row">
+        <button type="button" class="btn btn-primary" data-action="open-add-modal">
+          <i class="ri-add-circle-line" aria-hidden="true"></i> Create Post
+        </button>
+        <button type="button" class="icon-btn" data-action="new-category" title="Create new wiki page">
+          <i class="ri-folder-add-line" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-label">Discover</div>
+        <nav class="nav-list" aria-label="Quick views">
+          <button type="button" class="nav-item" data-view="home">
+            <i class="ph ph-house" aria-hidden="true"></i>
+            <span class="nav-text">Home Feed</span>
+            <span class="nav-count" id="count-all">0</span>
+          </button>
+          <button type="button" class="nav-item" data-view="favorites">
+            <i class="ph ph-star" aria-hidden="true"></i>
+            <span class="nav-text">Favorites</span>
+            <span class="nav-count" id="count-favorites">0</span>
+          </button>
+          <button type="button" class="nav-item" data-view="bookmarks">
+            <i class="ph ph-bookmark-simple" aria-hidden="true"></i>
+            <span class="nav-text">Bookmarks</span>
+            <span class="nav-count" id="count-bookmarks">0</span>
+          </button>
+          <button type="button" class="nav-item" data-view="recent">
+            <i class="ph ph-clock-counter-clockwise" aria-hidden="true"></i>
+            <span class="nav-text">Recent Edits</span>
+            <span class="nav-count" id="count-recent">0</span>
+          </button>
+          <button type="button" class="nav-item" data-view="moderation">
+            <i class="ph ph-flag" aria-hidden="true"></i>
+            <span class="nav-text">Flagged Queue</span>
+            <span class="nav-count" id="count-flagged">0</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="sidebar-section sidebar-categories">
+        <div class="sidebar-label-row">
+          <span class="sidebar-label">Wiki Pages</span>
+          <button type="button" id="add-category-btn" class="mini-action-btn" title="Create a new wiki page">
+            <i class="ri-add-line"></i> Page
+          </button>
+        </div>
+        <div id="category-nav" class="category-tree" aria-label="Wiki categories"></div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button type="button" id="settings-btn" class="sidebar-footer-btn">
+          <i class="ri-settings-3-line" aria-hidden="true"></i> Settings
+        </button>
+        <button type="button" id="shortcuts-btn" class="sidebar-footer-btn" title="Keyboard shortcuts (?)">
+          <i class="fa-regular fa-keyboard" aria-hidden="true"></i> Keys
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Wiki Content -->
+    <main id="main-content" class="main-content" tabindex="-1">
+      <section id="page-header" class="page-header" aria-live="polite"></section>
+
+      <section id="page-notes-wrap" class="page-notes-wrap" hidden></section>
+
+      <nav id="toc-bar" class="toc-bar" aria-label="Subcategories on this page" hidden></nav>
+
+      <!-- iOS Segmented Filter & Sort Toolbar -->
+      <section id="filter-bar" class="filter-bar" aria-label="Filter and sort resources">
+        <div class="filter-row">
+          <div class="filter-group">
+            <div class="segmented-control" role="group" aria-label="Filter scope">
+              <button type="button" id="seg-all-btn" class="seg-btn active" aria-pressed="true">All</button>
+              <button type="button" id="filter-starred-btn" class="seg-btn" aria-pressed="false">
+                <i class="fa-solid fa-star" style="color:var(--star);font-size:11px"></i> Starred
+              </button>
+            </div>
+
+            <select id="filter-category-select" class="select-input" aria-label="Filter by category">
+              <option value="all">All Pages</option>
+            </select>
+
+            <select id="sort-select" class="select-input" aria-label="Sort resources">
+              <option value="recommended">Recommended</option>
+              <option value="upvotes">Most Upvoted</option>
+              <option value="recent">Recently Updated</option>
+              <option value="az">A → Z</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <span id="results-meta" class="results-meta">0 posts</span>
+            <div class="segmented-control" role="group" aria-label="Layout view">
+              <button type="button" id="view-compact-btn" class="seg-btn active" aria-pressed="true" title="Compact List">
+                <i class="ri-list-unordered"></i> List
+              </button>
+              <button type="button" id="view-cards-btn" class="seg-btn" aria-pressed="false" title="iOS Cards">
+                <i class="ri-layout-grid-line"></i> Cards
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="tag-filter-row" class="tag-filter-row" hidden></div>
+      </section>
+
+      <div id="active-filters-bar" class="active-filters-bar" hidden></div>
+
+      <section id="content-area" class="content-area"></section>
+    </main>
+  </div>
+
+  <!-- Floating iOS Mobile Bottom Tab Dock -->
+  <nav class="mobile-dock" aria-label="Mobile quick navigation">
+    <div class="mobile-dock-pill">
+      <button type="button" class="dock-btn" data-dock-view="home" aria-label="Home"><i class="ph ph-house"></i></button>
+      <button type="button" class="dock-btn" data-dock-view="favorites" aria-label="Favorites"><i class="ph ph-star"></i></button>
+      <button type="button" class="dock-btn" data-dock-action="open-search" aria-label="Search"><i class="ph ph-magnifying-glass"></i></button>
+      <button type="button" class="dock-btn" data-dock-view="bookmarks" aria-label="Bookmarks"><i class="ph ph-bookmark-simple"></i></button>
+      <button type="button" class="dock-btn" data-dock-action="open-settings" aria-label="Settings"><i class="ri-settings-3-line"></i></button>
+    </div>
+    <button type="button" class="dock-fab" data-action="open-add-modal" aria-label="Create new post">
+      <i class="ri-add-line"></i>
+    </button>
+  </nav>
+
+  <div id="toast-container" class="toast-container" role="status" aria-live="polite"></div>
+
+  <!-- =========================================================
+       NATIVE <dialog> MODALS (Desktop Centered → Mobile Draggable Bottom Sheet)
+       ========================================================= -->
+
+  <!-- 0. Hashnode-Style Command Palette Search Modal (⌘K) -->
+  <dialog id="search-dialog" class="modal modal-search" closedby="any" aria-labelledby="search-dialog-label">
+    <div class="sheet-drag-zone" aria-hidden="true"><span class="sheet-drag-pill"></span></div>
+    <div class="cmd-search-header">
+      <i class="ph ph-magnifying-glass" aria-hidden="true"></i>
+      <input
+        type="search"
+        id="cmd-search-input"
+        class="cmd-search-input"
+        placeholder="Search posts, tools, wiki pages, tags…"
+        autocomplete="off"
+        aria-label="Search Linky"
+        autofocus
+      >
+      <span id="search-dialog-label" hidden>Search Linky</span>
+      <button type="button" class="icon-btn" data-close-dialog="search-dialog" aria-label="Close search">
+        <i class="ri-close-line"></i>
+      </button>
+    </div>
+    <div class="cmd-search-tabs" role="tablist">
+      <button type="button" class="cmd-scope-chip active" data-search-scope="all"><i class="ri-apps-line"></i> All</button>
+      <button type="button" class="cmd-scope-chip" data-search-scope="posts"><i class="ph ph-article"></i> Posts</button>
+      <button type="button" class="cmd-scope-chip" data-search-scope="pages"><i class="ri-book-open-line"></i> Wiki Pages</button>
+      <button type="button" class="cmd-scope-chip" data-search-scope="tags"><i class="ri-hashtag"></i> Tags</button>
+    </div>
+    <div id="cmd-results-body" class="cmd-results-body"></div>
+    <div class="modal-footer">
+      <span class="modal-hint"><i class="ri-flashlight-line"></i> Instant search across Linky</span>
+      <span class="modal-hint desktop-only">Press <kbd class="shortcut-kbd">ESC</kbd> to close</span>
+    </div>
+  </dialog>
+
+  <!-- Mobile Quick App Menu Sheet -->
+  <dialog id="mobile-more-dialog" class="modal" closedby="any" aria-labelledby="mobile-more-title">
+    <div class="sheet-drag-zone" aria-hidden="true"><span class="sheet-drag-pill"></span></div>
+    <div class="modal-header">
+      <h1 id="mobile-more-title"><i class="ri-apps-2-line"></i> Quick Menu</h1>
+      <button type="button" class="icon-btn" data-close-dialog="mobile-more-dialog" aria-label="Close"><i class="ri-close-line"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="mobile-app-grid">
+        <button type="button" class="mobile-app-tile" data-mobile-act="surprise">
+          <i class="ph ph-shuffle"></i>
+          <strong>Surprise Me</strong>
+          <span>Random starred gem</span>
+        </button>
+        <button type="button" class="mobile-app-tile" data-mobile-act="theme">
+          <i class="ph ph-sun-horizon"></i>
+          <strong>Switch Theme</strong>
+          <span>Dark / Light mode</span>
+        </button>
+        <button type="button" class="mobile-app-tile" data-mobile-act="new-page">
+          <i class="ri-folder-add-line"></i>
+          <strong>New Wiki Page</strong>
+          <span>Create a category</span>
+        </button>
+        <button type="button" class="mobile-app-tile" data-mobile-act="recent">
+          <i class="ph ph-clock-counter-clockwise"></i>
+          <strong>Recent Edits</strong>
+          <span>Wiki revision log</span>
+        </button>
+        <button type="button" class="mobile-app-tile" data-mobile-act="moderation">
+          <i class="ph ph-flag"></i>
+          <strong>Flagged Queue</strong>
+          <span>Review reports</span>
+        </button>
+        <button type="button" class="mobile-app-tile" data-mobile-act="settings">
+          <i class="ri-settings-3-line"></i>
+          <strong>Settings</strong>
+          <span>Themes, handle &amp; backup</span>
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- 1. Split-Pane Create / Edit Post Modal with Live Preview -->
+  <dialog id="resource-dialog" class="modal modal-split" closedby="any" aria-labelledby="resource-dialog-title">
+    <div class="sheet-drag-zone" aria-hidden="true"><span class="sheet-drag-pill"></span></div>
+    <form id="resource-form" class="modal-form">
+      <div class="modal-header">
+        <h1 id="resource-dialog-title"><i class="ri-add-circle-line"></i> Create Post</h1>
+        <button type="button" class="icon-btn modal-close" data-close-dialog="resource-dialog" aria-label="Close dialog"><i class="ri-close-line"></i></button>
+      </div>
+
+      <div class="split-composer">
+        <div class="split-form-pane">
+          <input type="hidden" id="res-id">
+
+          <div class="form-field">
+            <label for="res-url">Website URL <span class="req">*</span></label>
+            <input type="url" id="res-url" required placeholder="https://example.com" autofocus>
+            <div id="duplicate-warning" class="inline-alert warning" hidden></div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-field">
+              <label for="res-title">Post / Site Title <span class="req">*</span></label>
+              <input type="text" id="res-title" required maxlength="120" placeholder="e.g. uBlock Origin">
+            </div>
+            <div class="form-field">
+              <label for="res-category">Wiki Page <span class="req">*</span></label>
+              <select id="res-category" required></select>
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-field">
+              <label for="res-subcategory">Subcategory</label>
+              <input type="text" id="res-subcategory" maxlength="80" list="subcategory-suggestions" placeholder="e.g. Adblocking, General">
+              <datalist id="subcategory-suggestions"></datalist>
+            </div>
+            <div class="form-field">
+              <label for="res-pricing">Pricing / Model</label>
+              <select id="res-pricing">
+                <option value="Free">Free</option>
+                <option value="Open Source">Open Source</option>
+                <option value="Freemium">Freemium</option>
+                <option value="Free Tier">Free Tier</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label for="res-description">Short Summary <span class="req">*</span></label>
+            <textarea id="res-description" rows="2" required maxlength="400" placeholder="Crisp 1-2 sentence overview…"></textarea>
+          </div>
+
+          <div class="form-field">
+            <label for="res-notes">Full Wiki Guide / Tips (shown inside post.html)</label>
+            <textarea id="res-notes" rows="3" maxlength="3000" placeholder="Optional setup tips, pros/cons, shortcuts, or safety advice…"></textarea>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-field">
+              <label for="res-tags">Tags (comma-separated)</label>
+              <input type="text" id="res-tags" placeholder="free, open-source, privacy">
+            </div>
+            <div class="form-field">
+              <label for="res-platforms">Platforms (comma-separated)</label>
+              <input type="text" id="res-platforms" placeholder="Web, Windows, macOS, iOS">
+            </div>
+          </div>
+
+          <label class="checkbox-label">
+            <input type="checkbox" id="res-starred">
+            <span><i class="fa-solid fa-star" style="color:var(--star)"></i> Mark as Community Starred</span>
+          </label>
+
+          <div class="form-field">
+            <label for="res-summary">Edit Summary (revision log)</label>
+            <input type="text" id="res-summary" maxlength="240" placeholder="e.g. Added open-source adblocker with setup guide">
+          </div>
+        </div>
+
+        <aside class="split-preview-pane desktop-only" aria-label="Live post preview">
+          <span class="preview-kicker">Post Preview</span>
+          <div id="live-preview-card" class="live-preview-card"></div>
+          <p class="muted">Clicking any post opens its dedicated detail view in <code>post.html</code>.</p>
+        </aside>
+      </div>
+
+      <div class="modal-footer">
+        <span class="modal-hint">Publishing as <strong id="res-editor-preview">Guest</strong></span>
+        <div class="modal-footer-btns">
+          <button type="button" class="btn btn-secondary" data-close-dialog="resource-dialog">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="res-submit-btn">Publish Post</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 2. Create / Edit Wiki Page Modal -->
+  <dialog id="category-dialog" class="modal" closedby="any" aria-labelledby="category-dialog-title">
+    <div class="sheet-drag-zone" aria-hidden="true"><span class="sheet-drag-pill"></span></div>
+    <form id="category-form" class="modal-form">
+      <div class="modal-header">
+        <h1 id="category-dialog-title"><i class="ri-folder-add-line"></i> Create Wiki Page</h1>
+        <button type="button" class="icon-btn modal-close" data-close-dialog="category-dialog" aria-label="Close"><i class="ri-close-line"></i></button>
+      </div>
+
+      <div class="modal-body">
+        <input type="hidden" id="cat-mode" value="create">
+        <input type="hidden" id="cat-original-id">
+
+        <div class="form-row-icon">
+          <div class="form-field">
+            <label for="cat-icon">Icon</label>
+            <input type="text" id="cat-icon" maxlength="8" value="📚" placeholder="📚">
+          </div>
+          <div class="form-field">
+            <label for="cat-name">Page Title <span class="req">*</span></label>
+            <input type="text" id="cat-name" required maxlength="60" placeholder="e.g. Audio &amp; Music" autofocus>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="cat-description">Short Description <span class="req">*</span></label>
+          <input type="text" id="cat-description" required maxlength="240" placeholder="One-line overview of this wiki page">
+        </div>
+
+        <div class="form-field">
+          <label for="cat-subcategories">Subcategories (comma-separated)</label>
+          <input type="text" id="cat-subcategories" placeholder="General, Guides, Tools, Open Source">
+        </div>
+
+        <div class="form-field">
+          <label for="cat-notes">Wiki Guide Notes</label>
+          <textarea id="cat-notes" rows="4" maxlength="1500" placeholder="Share beginner tips or safety advice…"></textarea>
+        </div>
+
+        <div class="form-field">
+          <label for="cat-summary">Edit Summary</label>
+          <input type="text" id="cat-summary" maxlength="240" placeholder="e.g. Created Audio &amp; Music page">
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <span class="modal-hint">Open community wiki</span>
+        <div class="modal-footer-btns">
+          <button type="button" class="btn btn-secondary" data-close-dialog="category-dialog">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="cat-submit-btn">Save Page</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 3. Revision History Modal -->
+  <dialog id="history-dialog" class="modal modal-lg" closedby="any" aria-labelledby="history-dialog-title">
+    <div class="sheet-drag-zone" aria-hidden="true"><span class="sheet-drag-pill"></span></div>
+    <div class="modal-header">
+      <div>
+        <h1 id="history-dialog-title"><i class="ph ph-clock-counter-clockwise"></i> Revision History</h1>
+        <p id="history-dialog-subtitle" class="modal-subtitle"></p>
+      </div>
+      <button type="button" class="icon-btn modal-close" data-close-dialog="history-dialog" aria-label="Close"><i class="ri-close-line"></i></button>
+    </div>
+    <div id="history-body" class="modal-body"></div>
+    <div class="modal-footer">
+      <span class="modal-hint">Transparent revision tracking</span>
+      <button type="button" class="btn btn-secondary" data-close-dialog="history-dialog">Close</button>
+    </div>
+  </dialog>
+
+  <!-- 4. Flag / Report Modal -->
+  <dialog id="report-dialog" class="modal" closedby="any" aria-labelledby="report-dialog-title">
+    <div class="sheet-drag-zone" aria-hidden="true"><span class="sheet-drag-pill"></span></div>
+    <form id="report-form" class="modal-form">
+      <div class="modal-header">
+        <h1 id="report-dialog-title"><i class="ph ph-flag"></i> Flag Resource</h1>
+        <button type="button" class="icon-btn modal-close" data-close-dialog="report-dialog" aria-label="Close"><i class="ri-close-line"></i></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="report-res-id">
+        <p class="muted">Reporting: <strong id="report-res-title"></strong></p>
+
+        <div class="form-field">
+          <label for="report-reason">Reason <span class="req">*</span></label>
+          <select id="report-reason" required autofocus>
+            <option value="dead_link">Dead / Broken Link</option>
+            <option value="unsafe">Unsafe / Malware / Phishing</option>
+            <option value="spam">Spam / Paywall</option>
+            <option value="outdated">Outdated Information</option>
+            <option value="other">Other Issue</option>
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label for="report-details">Details</label>
+          <textarea id="report-details" rows="3" maxlength="500" placeholder="Optional context…"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <span class="modal-hint">Appears in Flagged Queue</span>
+        <div class="modal-footer-btns">
+          <button type="button" class="btn btn-secondary" data-close-dialog="report-dialog">Cancel</button>
+          <button type="submit" class="btn btn-danger">Submit Flag</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 5. Expanded Settings, Appearance, Preferences & Data Modal -->
+  <dialog id="settings-dialog" class="modal modal-lg" closedby="any" aria-labelledby="settings-dialog-title">
+    <div class="sheet-drag-zone" aria-hidden="true"><span class="sheet-drag-pill"></span></div>
+    <div class="modal-header">
+      <h1 id="settings-dialog-title"><i class="ri-settings-3-line"></i> Settings &amp; Personalization</h1>
+      <button type="button" class="icon-btn modal-close" data-close-dialog="settings-dialog" aria-label="Close"><i class="ri-close-line"></i></button>
+    </div>
+    <div class="modal-body">
+      <!-- Appearance: 3-Mode Theme -->
+      <div class="settings-card">
+        <h2><i class="ph ph-palette"></i> Appearance</h2>
+        <div class="theme-cards-grid" role="group" aria-label="Theme mode">
+          <button type="button" class="theme-card-btn" data-theme-choice="light"><i class="ph ph-sun"></i> Light</button>
+          <button type="button" class="theme-card-btn" data-theme-choice="dark"><i class="ph ph-moon"></i> OLED Dark</button>
+          <button type="button" class="theme-card-btn" data-theme-choice="system"><i class="ph ph-desktop"></i> System</button>
+        </div>
+        <span class="muted" style="margin-top:4px">Accent Color</span>
+        <div class="accent-swatches" role="group" aria-label="Accent color">
+          <button type="button" class="accent-swatch" data-accent-choice="blue" style="background:#0a84ff" title="iOS Blue"></button>
+          <button type="button" class="accent-swatch" data-accent-choice="indigo" style="background:#7d7aff" title="Indigo"></button>
+          <button type="button" class="accent-swatch" data-accent-choice="green" style="background:#30d158" title="Emerald"></button>
+          <button type="button" class="accent-swatch" data-accent-choice="amber" style="background:#ff9f0a" title="Amber"></button>
+          <button type="button" class="accent-swatch" data-accent-choice="rose" style="background:#ff375f" title="Rose"></button>
+          <button type="button" class="accent-swatch" data-accent-choice="mono" style="background:#8e8e93" title="Monochrome"></button>
+        </div>
+      </div>
+
+      <!-- Contributor Handle -->
+      <form id="handle-form" class="settings-card">
+        <h2><i class="ph ph-user-circle"></i> Contributor Handle</h2>
+        <p class="muted">No account or signup needed. Pick any display name for your wiki edits &amp; comments.</p>
+        <div class="inline-form">
+          <input type="text" id="settings-handle-input" maxlength="40" placeholder="e.g. WikiExplorer" required>
+          <button type="submit" class="btn btn-primary btn-sm">Save</button>
+        </div>
+      </form>
+
+      <!-- Interface Preferences -->
+      <div class="settings-card">
+        <h2><i class="ri-sliders-horizontal"></i> Interface Preferences</h2>
+        <label class="pref-row">
+          <span>Compact Card Density</span>
+          <input type="checkbox" id="pref-density" class="ios-switch">
+        </label>
+        <label class="pref-row">
+          <span>Show Website Favicons</span>
+          <input type="checkbox" id="pref-favicons" class="ios-switch" checked>
+        </label>
+        <label class="pref-row">
+          <span>Reduce Motion &amp; Animations</span>
+          <input type="checkbox" id="pref-motion" class="ios-switch">
+        </label>
+      </div>
+
+      <!-- Export & Backup -->
+      <div class="settings-card">
+        <h2><i class="ri-download-cloud-2-line"></i> Export &amp; Backup</h2>
+        <p class="muted">Download the entire directory as JSON or Markdown, or import a backup.</p>
+        <div class="settings-btn-row">
+          <button type="button" id="export-json-btn" class="btn btn-secondary btn-sm"><i class="ri-file-code-line"></i> Export JSON</button>
+          <button type="button" id="export-md-btn" class="btn btn-secondary btn-sm"><i class="ri-markdown-line"></i> Export Markdown</button>
+          <label class="btn btn-secondary btn-sm">
+            <i class="ri-upload-2-line"></i> Import JSON
+            <input type="file" id="import-json-input" accept="application/json" hidden>
+          </label>
+        </div>
+      </div>
+
+      <!-- Cloud Sync -->
+      <div class="settings-card">
+        <h2><i class="fa-solid fa-fire"></i> Firebase Sync &amp; Reset</h2>
+        <p id="settings-sync-info" class="muted"></p>
+        <div class="settings-btn-row">
+          <button type="button" id="seed-firestore-btn" class="btn btn-primary btn-sm" hidden><i class="ri-database-2-line"></i> Seed Starter Data</button>
+          <button type="button" id="reset-local-btn" class="btn btn-ghost btn-sm danger-text"><i class="ri-refresh-line"></i> Reset Local Demo</button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <span class="modal-hint">Linky &bull; link-ly-320d7</span>
+      <button type="button" class="btn btn-secondary" data-close-dialog="settings-dialog">Done</button>
+    </div>
+  </dialog>
+
+  <!-- 6. Keyboard Shortcuts Modal -->
+  <dialog id="shortcuts-dialog" class="modal" closedby="any" aria-labelledby="shortcuts-dialog-title">
+    <div class="sheet-drag-zone" aria-hidden="true"><span class="sheet-drag-pill"></span></div>
+    <div class="modal-header">
+      <h1 id="shortcuts-dialog-title"><i class="fa-regular fa-keyboard"></i> Keyboard Shortcuts</h1>
+      <button type="button" class="icon-btn modal-close" data-close-dialog="shortcuts-dialog" aria-label="Close"><i class="ri-close-line"></i></button>
+    </div>
+    <div class="modal-body">
+      <ul class="shortcuts-list">
+        <li><span>Open Search Command Modal</span><span><kbd>⌘</kbd>+<kbd>K</kbd> or <kbd>/</kbd></span></li>
+        <li><span>Create new post</span><span><kbd>N</kbd></span></li>
+        <li><span>Surprise Me (random gem)</span><span><kbd>R</kbd></span></li>
+        <li><span>Toggle Dark / Light mode</span><span><kbd>T</kbd></span></li>
+        <li><span>Toggle List / Cards view</span><span><kbd>V</kbd></span></li>
+        <li><span>Shortcuts help</span><span><kbd>?</kbd></span></li>
+        <li><span>Close dialog / menu</span><span><kbd>Esc</kbd></span></li>
+      </ul>
+    </div>
+    <div class="modal-footer">
+      <span class="modal-hint">Shortcuts pause while typing</span>
+      <button type="button" class="btn btn-secondary" data-close-dialog="shortcuts-dialog">Close</button>
+    </div>
+  </dialog>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
